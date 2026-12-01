@@ -69,8 +69,8 @@ const todayStart = () => {
   const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()).split("-").map(Number);
   return new Date(p[0], p[1] - 1, p[2]).getTime();
 };
-const held = () => data.shows.filter(s => s.time <= todayStart());
-const seenShows = () => held().filter(s => state.seen.includes(s.id));
+// 예정 공연도 (티켓이 있으면) 본 공연으로 선택 가능
+const seenShows = () => data.shows.filter(s => state.seen.includes(s.id));
 const showLabel = s => s ? `${s.date} ${s.title}` : "";
 
 function model() {
@@ -78,7 +78,7 @@ function model() {
   const song = mostFrequent(seen.flatMap(s => s.songs));
   return {
     today: `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`,
-    total: held().length, seen,
+    total: data.shows.length, shows: data.shows, seen,
     song: { count: song.count, items: song.items.map(k => data.names[k]) },
     songs: rankSongs(seen.flatMap(s => s.songs), data.names),
     venue: mostFrequent(seen.map(s => s.venue)),
@@ -110,18 +110,19 @@ async function render() {
   ]);
   if (run !== queued) return;
   PAGES.forEach(p => p.draw(p.canvas.getContext("2d"), m, cards));
+  AWARDS.forEach((a, i) => drawCard(a.canvas.getContext("2d"), cards[i], 0, 0, CARD_W));
 }
 
 function renderShows() {
   const now = todayStart();
   $("#shows").replaceChildren(...data.shows.map(s => {
     const soon = s.time > now;
-    const box = el("input", { type: "checkbox", checked: !soon && state.seen.includes(s.id), disabled: soon });
+    const box = el("input", { type: "checkbox", checked: state.seen.includes(s.id) });
     box.onchange = () => {
       state.seen = box.checked ? [...new Set([...state.seen, s.id])] : state.seen.filter(id => id !== s.id);
       changed();
     };
-    return el("li", {}, el("label", { className: soon ? "soon" : "" }, box, el("b", { textContent: s.date }),
+    return el("li", {}, el("label", {}, box, el("b", { textContent: s.date }),
       el("span", {}, s.title + (soon ? " (예정)" : ""), el("small", { textContent: s.venue }))));
   }));
 }
@@ -140,7 +141,7 @@ function updateOptions() {
   options(selects.member, "멤버 선택", MEMBERS.map(m => [m, m]), state.pick.member);
   options(selects.song, "노래 선택" + empty, songs, state.pick.song);
   options(selects.memoryShow, "관련 공연 (선택 사항)", shows, state.pick.memoryShow);
-  $("#count").textContent = `${seen.length} / ${held().length}개 선택`;
+  $("#count").textContent = `${seen.length} / ${data.shows.length}개 선택`;
 }
 function changed() { save(); updateOptions(); render(); }
 
@@ -187,7 +188,8 @@ function buildPicks() {
       delete images[a.key]; delete state.crop[a.key]; save(); sync(); render();
       db("readwrite", s => s.delete(a.key)).catch(() => {});
     };
-    f.append(el("label", { className: "file" }, "사진 넣기", input), remove, sliders);
+    a.canvas = el("canvas", { width: CARD_W, height: CARD_H, className: "mini", role: "img", ariaLabel: `${a.label} 미리보기` });
+    f.append(el("label", { className: "file" }, "사진 넣기", input), remove, a.canvas, sliders);
     a.sync = sync; sync();
     return f;
   }));
@@ -248,7 +250,7 @@ async function load() {
         $("#mono").checked = !state.color;
         $("#mono").onchange = e => { state.color = !e.target.checked; save(); render(); };
       }
-      $("#app").hidden = false;
+      showView();
       renderShows(); updateOptions(); render();
     }
     $("#status").hidden = $("#retry").hidden = true;
@@ -259,9 +261,28 @@ async function load() {
     $("#status").hidden = $("#retry").hidden = false;
   }
 }
+// 입력 화면 ↔ 저장 화면 (#save). 휴대폰 뒤로 가기로도 돌아올 수 있음
+let inputScroll = 0, pushed = false;
+function showView() {
+  const saving = location.hash === "#save";
+  $("#app").hidden = saving;
+  $("#saveView").hidden = !saving;
+}
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", () => {
+  if (!built) return;
+  showView();
+  if (location.hash === "#save") { render(); window.scrollTo(0, 0); $("#saveTitle").focus({ preventScroll: true }); }
+  else window.scrollTo(0, inputScroll);
+});
+$("#go").onclick = () => { inputScroll = window.scrollY; pushed = true; location.hash = "save"; };
+$("#back").onclick = () => {
+  if (pushed) { pushed = false; history.back(); }
+  else { history.replaceState(null, "", location.pathname + location.search); showView(); window.scrollTo(0, inputScroll); }
+};
 $("#retry").onclick = load;
 $("#close").onclick = () => ($("#modal").hidden = true);
-$("#all").onclick = () => { state.seen = held().map(s => s.id); renderShows(); changed(); };
+$("#all").onclick = () => { state.seen = data.shows.map(s => s.id); renderShows(); changed(); };
 $("#none").onclick = () => { state.seen = []; renderShows(); changed(); };
 // 다시 돌아오면 시트를 새로 읽음
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });

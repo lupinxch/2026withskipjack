@@ -27,7 +27,6 @@ button:disabled{opacity:.5;cursor:wait}
 #shows input{width:17px;height:17px;accent-color:var(--yellow);flex:none}
 #shows b{width:44px;flex:none;color:var(--ink)}
 #shows small{display:block;color:var(--gray)}
-#shows .soon{opacity:.5;cursor:default}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:22px 0}
 legend{float:left;width:100%;padding:0;font-weight:700}
 legend::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--yellow)}
@@ -49,3 +48,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid 
 footer{font-size:12px;text-align:center;padding-bottom:32px;color:var(--gray)}
 .check{display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer}
 .check input{width:17px;height:17px;accent-color:var(--yellow)}
+.mini{max-width:300px;margin:16px auto 8px}
+#go{margin:0 0 40px}
+#back{margin-bottom:16px}
+#saveTitle:focus{outline:none}

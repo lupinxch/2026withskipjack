@@ -78,26 +78,30 @@ function drawSummary(g, s, cards) {
       lines.forEach((t, j) => text(g, t, tx, y + 95 - (lines.length - 1) * lh / 2 + j * lh, font(size, 700)));
     });
 
-  cards.forEach((c, i) => {
-    const x = M + (i % 2) * (w + gap), y = 480 + Math.floor(i / 2) * 420, h = 400;
-    const px = x + 12, py = y + 12, pw = w - 24, ph = 274, cx = x + w / 2;
-    box(g, x, y, w, h, 10, C.card);
-    if (c.img) {
-      // 칸을 채우고 확대/위치 반영
-      const sc = Math.max(pw / c.img.width, ph / c.img.height) * c.zoom, sw = pw / sc, sh = ph / sc;
-      g.save(); g.beginPath(); g.roundRect(px, py, pw, ph, 6); g.clip();
-      g.drawImage(c.img, (c.img.width - sw) * c.x, (c.img.height - sh) * c.y, sw, sh, px, py, pw, ph);
-      g.restore();
-    } else box(g, px, py, pw, ph, 6, C.empty);
-    g.font = font(16, 600);
-    const lw = g.measureText(c.label).width + 20;
-    box(g, cx - lw / 2, y + 299, lw, 26, 4, C.yellow);
-    text(g, c.label, cx, y + 313, font(16, 600), C.ink, "center");
-    const main = c.main || "", size = fit(g, main, 25, 20, 700, pw);
-    const mid = c.sub || !main ? y + 348 : y + 360;
-    text(g, wrap(g, main, font(size, 700), pw, 1)[0] || "", cx, mid, font(size, 700), C.ink, "center");
-    if (c.sub) text(g, wrap(g, c.sub, font(15), pw, 1)[0], cx, y + 378, font(15), C.gray, "center");
-  });
+  cards.forEach((c, i) => drawCard(g, c, M + (i % 2) * (w + gap), 480 + Math.floor(i / 2) * 420, w));
+}
+
+// 올해의 선택 카드 1개 (저장 이미지와 입력 화면 미리보기가 함께 사용)
+const CARD_W = 440, CARD_H = 400;
+function drawCard(g, c, x, y, w) {
+  const h = CARD_H;
+  const px = x + 12, py = y + 12, pw = w - 24, ph = 274, cx = x + w / 2;
+  box(g, x, y, w, h, 10, C.card);
+  if (c.img) {
+    // 칸을 채우고 확대/위치 반영
+    const sc = Math.max(pw / c.img.width, ph / c.img.height) * c.zoom, sw = pw / sc, sh = ph / sc;
+    g.save(); g.beginPath(); g.roundRect(px, py, pw, ph, 6); g.clip();
+    g.drawImage(c.img, (c.img.width - sw) * c.x, (c.img.height - sh) * c.y, sw, sh, px, py, pw, ph);
+    g.restore();
+  } else box(g, px, py, pw, ph, 6, C.empty);
+  g.font = font(16, 600);
+  const lw = g.measureText(c.label).width + 20;
+  box(g, cx - lw / 2, y + 299, lw, 26, 4, C.yellow);
+  text(g, c.label, cx, y + 313, font(16, 600), C.ink, "center");
+  const main = c.main || "", size = fit(g, main, 25, 20, 700, pw);
+  const mid = c.sub || !main ? y + 348 : y + 360;
+  text(g, wrap(g, main, font(size, 700), pw, 1)[0] || "", cx, mid, font(size, 700), C.ink, "center");
+  if (c.sub) text(g, wrap(g, c.sub, font(15), pw, 1)[0], cx, y + 378, font(15), C.gray, "center");
 }
 
 // 2. 본 공연 리스트
@@ -111,21 +115,25 @@ function drawList(g, s) {
     text(g, String(m), x, 157, font(21, 600), months.has(m) ? C.ink : C.gray, "center");
   }
 
-  const n = s.seen.length;
-  if (!n) return text(g, "본 공연을 선택해 주세요", W / 2, 800, font(26), C.gray, "center");
+  // 예정 포함 모든 공연을 표시하고, 본 공연만 선명하게
+  const seen = new Set(s.seen.map(x => x.id));
+  const n = s.shows.length;
   const cols = n > 9 ? 2 : 1, rows = Math.ceil(n / cols), gutter = 24;
   const colW = (W - M * 2 - gutter * (cols - 1)) / cols;
   const step = Math.min(100, 1090 / rows), h = step - Math.min(12, step * .15);
   const k = Math.min(1, step / 78);
-  s.seen.forEach((show, i) => {
+  s.shows.forEach((show, i) => {
+    const on = seen.has(show.id);
+    g.globalAlpha = on ? 1 : .35;
     const x = M + Math.floor(i / rows) * (colW + gutter), y = 204 + (i % rows) * step;
     box(g, x, y, colW, h, 8, C.card);
-    box(g, x + 12, y + 12 * k, 4, h - 24 * k, 2, C.yellow);
+    box(g, x + 12, y + 12 * k, 4, h - 24 * k, 2, on ? C.yellow : C.empty);
     const tx = x + 30, tw = colW - 44;
     const size = fit(g, show.title, 19 * k, 15 * k, 700, tw);
     const info = show.venue === show.title ? show.date : `${show.date}  ·  ${show.venue}`;
     text(g, wrap(g, show.title, font(size, 700), tw, 1)[0], tx, y + h / 2 - 12 * k, font(size, 700), C.ink);
     text(g, wrap(g, info, font(15 * k), tw, 1)[0], tx, y + h / 2 + 15 * k, font(15 * k), C.gray);
+    g.globalAlpha = 1;
   });
 }
 
@@ -133,14 +141,15 @@ function drawList(g, s) {
 // 3. 본 공연의 모든 곡을 많이 들은 순으로
 function drawSetlist(g, s) {
   page(g, "SKIPJACK setlist");
+  text(g, "올해 스킵잭 공연에서 가장 많이 들은 곡", W / 2, 128, font(22), C.gray, "center");
   const n = s.songs.length;
   if (!n) return text(g, "본 공연을 선택해 주세요", W / 2, 770, font(26), C.gray, "center");
   const cols = n > 12 ? 2 : 1, rows = Math.ceil(n / cols), gutter = 24;
   const colW = (W - M * 2 - gutter * (cols - 1)) / cols;
-  const step = Math.min(80, 1150 / rows), h = step - Math.min(10, step * .16);
+  const step = Math.min(78, 1114 / rows), h = step - Math.min(10, step * .16);
   const k = Math.min(1, step / 52);
   s.songs.forEach((song, i) => {
-    const x = M + Math.floor(i / rows) * (colW + gutter), y = 144 + (i % rows) * step, mid = y + h / 2;
+    const x = M + Math.floor(i / rows) * (colW + gutter), y = 176 + (i % rows) * step, mid = y + h / 2;
     box(g, x, y, colW, h, 8, C.card);
     // 같은 횟수는 같은 순위
     text(g, String(song.rank), x + 28, mid, font(17 * k, 700), C.gray, "center");
