@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKIPJACK 2026 연말정산</title>
+<link rel="preload" href="fonts/MaruBuri-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>2026 연말정산</h1>
+  <p class="sub">본 공연을 고르면 나만의 이미지 3장이 만들어져요.</p>
+</header>
+
+<main>
+  <p id="status" role="status">시트에서 데이터 불러오는 중…</p>
+  <button id="retry" type="button" hidden>다시 불러오기</button>
+
+  <div id="app" hidden>
+    <section class="panel">
+      <h2><span>1</span>본 공연 고르기</h2>
+      <div class="row">
+        <strong id="count"></strong>
+        <button type="button" id="all" class="small">전체 선택</button>
+        <button type="button" id="none" class="small">전체 해제</button>
+      </div>
+      <ul id="shows"></ul>
+    </section>
+
+    <section class="panel">
+      <h2><span>2</span>올해의 SKIPJACK</h2>
+      <label class="check"><input type="checkbox" id="mono"> 사진을 흑백으로</label>
+      <div id="picks"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span>3</span>저장하기</h2>
+      <p class="hint">1080×1350 (4:5) PNG로 저장돼요.</p>
+      <div id="pages"></div>
+    </section>
+  </div>
+</main>
+
+<div id="modal" hidden>
+  <p>이미지를 길게 눌러 저장하세요.</p>
+  <img id="modalImg" alt="저장할 이미지">
+  <button type="button" id="close">닫기</button>
+</div>
+
+<footer>선택한 내용과 사진은 이 브라우저에만 저장되며 서버로 전송되지 않아요.</footer>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
