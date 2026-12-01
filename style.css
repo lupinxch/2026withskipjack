@@ -1,10 +1,11 @@
-@font-face{font-family:"MaruBuri";src:url(fonts/MaruBuri-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"MaruBuri";src:url(fonts/MaruBuri-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"MaruBuri";src:url(fonts/MaruBuri-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Pretendard";src:url(fonts/Pretendard-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Pretendard";src:url(fonts/Pretendard-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Pretendard";src:url(fonts/Pretendard-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;--bg:#f4f4f2;--paper:#fff;--card:#f6f6f4;--line:#dededb;--ink:#161616;--gray:#6f6f6f;--yellow:#ffd60a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.7 "MaruBuri",serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.7 "Pretendard",sans-serif}
 button,input,select{font-family:inherit}
 header,main,footer{max-width:560px;margin:0 auto;padding:0 20px}
 header{text-align:center;padding-top:56px}
@@ -52,3 +53,5 @@ footer{font-size:12px;text-align:center;padding-bottom:32px;color:var(--gray)}
 #go{margin:0 0 40px}
 #back{margin-bottom:16px}
 #saveTitle:focus{outline:none}
+h1,h2,legend{font-family:"MaruBuri",serif;font-weight:700}
+h2 span{font-family:"Pretendard",sans-serif}

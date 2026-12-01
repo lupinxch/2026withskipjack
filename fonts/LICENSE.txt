@@ -1,3 +1,5 @@
-MaruBuri (마루 부리) © NAVER Corp.
+Pretendard © Kil Hyung-jin
 Licensed under the SIL Open Font License 1.1 — https://openfontlicense.org
-Font files taken from the npm package @kfonts/maruburi 0.1.0.
+Font files taken from the npm package "pretendard".
+
+MaruBuri (마루 부리) © NAVER Corp. — SIL Open Font License 1.1

@@ -98,19 +98,26 @@ function awardCards() {
     zoom: 1, x: .5, y: .5, ...state.crop[a.key] }));
 }
 
+// 좌표는 1080×1350 기준으로 두고 SCALE배로 그림
+function context(canvas) {
+  const g = canvas.getContext("2d");
+  g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  g.imageSmoothingQuality = "high";
+  return g;
+}
 let queued = 0;
 async function render() {
   const run = ++queued, m = model(), cards = awardCards();
   // 캔버스에 그리기 전에 사용할 글자의 웹폰트를 불러옴
   const chars = JSON.stringify([m, cards.map(c => [c.label, c.main, c.sub])]);
-  const fonts = [400, 600, 700].map(w => font(20, w));
+  const fonts = [...[500, 600, 700].map(w => font(20, w)), titleFont(46)];
   await Promise.race([
     Promise.allSettled(fonts.map(f => document.fonts.load(f, chars))),
     new Promise(ok => setTimeout(ok, 4000)),
   ]);
   if (run !== queued) return;
-  PAGES.forEach(p => p.draw(p.canvas.getContext("2d"), m, cards));
-  AWARDS.forEach((a, i) => drawCard(a.canvas.getContext("2d"), cards[i], 0, 0, CARD_W));
+  PAGES.forEach(p => p.draw(context(p.canvas), m, cards));
+  AWARDS.forEach((a, i) => drawCard(context(a.canvas), cards[i], 0, 0, CARD_W));
 }
 
 function renderShows() {
@@ -188,7 +195,7 @@ function buildPicks() {
       delete images[a.key]; delete state.crop[a.key]; save(); sync(); render();
       db("readwrite", s => s.delete(a.key)).catch(() => {});
     };
-    a.canvas = el("canvas", { width: CARD_W, height: CARD_H, className: "mini", role: "img", ariaLabel: `${a.label} 미리보기` });
+    a.canvas = el("canvas", { width: CARD_W * SCALE, height: CARD_H * SCALE, className: "mini", role: "img", ariaLabel: `${a.label} 미리보기` });
     f.append(el("label", { className: "file" }, "사진 넣기", input), remove, a.canvas, sliders);
     a.sync = sync; sync();
     return f;
@@ -228,7 +235,7 @@ async function saveImage(page, button) {
 
 function buildPages() {
   $("#pages").replaceChildren(...PAGES.map((p, i) => {
-    p.canvas = el("canvas", { width: W, height: H, role: "img", ariaLabel: `${p.name} 미리보기` });
+    p.canvas = el("canvas", { width: W * SCALE, height: H * SCALE, role: "img", ariaLabel: `${p.name} 미리보기` });
     const b = el("button", { type: "button", className: "save", textContent: `${i + 1}. ${p.name} 저장` });
     b.onclick = () => saveImage(p, b);
     return el("figure", {}, p.canvas, b);

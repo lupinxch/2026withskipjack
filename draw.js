@@ -1,8 +1,10 @@
 const W = 1080, H = 1350;
-const C = { bg: "#f4f4f2", card: "#ffffff", ink: "#161616", gray: "#6f6f6f", line: "#dcdcd9", empty: "#d6d6d6", yellow: "#ffd60a" };
+const SCALE = 2; // 저장 해상도 2160×2700 (4:5)
+const C = { bg: "#f4f4f2", card: "#ffffff", ink: "#161616", gray: "#565656", line: "#dcdcd9", empty: "#d6d6d6", yellow: "#ffd60a" };
 const M = 90; // 좌우 여백
-// 모든 글자는 마루부리
-const font = (size, weight = 400) => `${weight} ${size}px "MaruBuri", serif`;
+// 제목은 마루부리, 본문은 Pretendard (작은 글씨도 또렷하도록 최소 굵기 500)
+const titleFont = size => `700 ${size}px "MaruBuri", serif`;
+const font = (size, weight = 500) => `${weight} ${size}px "Pretendard", sans-serif`;
 
 function text(g, str, x, y, f, color = C.ink, align = "left") {
   g.font = f; g.fillStyle = color; g.textAlign = align; g.textBaseline = "middle";
@@ -47,7 +49,7 @@ function fit(g, str, size, min, weight, width) {
 // 세 페이지 공통: 단일 배경 + 여백을 줄인 제목
 function page(g, title) {
   g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-  text(g, title, W / 2, 76, font(44, 700), C.ink, "center");
+  text(g, title, W / 2, 76, titleFont(46), C.ink, "center");
 }
 
 // 노란 선이 있는 일정 카드
@@ -124,7 +126,7 @@ function drawList(g, s) {
   const k = Math.min(1, step / 78);
   s.shows.forEach((show, i) => {
     const on = seen.has(show.id);
-    g.globalAlpha = on ? 1 : .35;
+    g.globalAlpha = on ? 1 : .38;
     const x = M + Math.floor(i / rows) * (colW + gutter), y = 204 + (i % rows) * step;
     box(g, x, y, colW, h, 8, C.card);
     box(g, x + 12, y + 12 * k, 4, h - 24 * k, 2, on ? C.yellow : C.empty);
